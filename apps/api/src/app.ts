@@ -8,6 +8,7 @@ import {
 } from './modules/registrations/registration.routes.js'
 import { AppError } from './shared/errors.js'
 import { errorHandler } from './shared/middleware/errorHandler.js'
+import { checkinRouter } from './modules/checkins/checkin.routes.js'
 
 export const createApp = () => {
   const app = express()
@@ -29,6 +30,7 @@ export const createApp = () => {
   app.use('/api/registrations', registrationRouter)
   app.use('/api/events', eventsRouter)
   app.use('/api/events', eventRegistrationRouter)
+  app.use('/api/check-in', checkinRouter)
 
   app.use((req, _res, next) => {
     next(AppError.notFound(`La ruta ${req.method} ${req.originalUrl} no existe.`))
