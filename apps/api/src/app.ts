@@ -9,6 +9,7 @@ import {
 import { AppError } from './shared/errors.js'
 import { errorHandler } from './shared/middleware/errorHandler.js'
 import { checkinRouter } from './modules/checkins/checkin.routes.js'
+import { reportRouter } from './modules/reports/report.routes.js'
 
 export const createApp = () => {
   const app = express()
@@ -30,6 +31,7 @@ export const createApp = () => {
   app.use('/api/registrations', registrationRouter)
   app.use('/api/events', eventsRouter)
   app.use('/api/events', eventRegistrationRouter)
+  app.use('/api/events', reportRouter)
   app.use('/api/check-in', checkinRouter)
 
   app.use((req, _res, next) => {
