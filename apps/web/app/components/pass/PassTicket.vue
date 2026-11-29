@@ -45,7 +45,7 @@ const qrUrl = computed(() => {
     <dl class="space-y-3 px-6 py-5">
       <div>
         <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Fecha</dt>
-        <dd class="text-sm font-semibold capitalize text-slate-900" data-testid="pass-date">{{ formattedDate }}</dd>
+        <dd class="text-sm font-semibold text-slate-900 first-letter:uppercase" data-testid="pass-date">{{ formattedDate }}</dd>
       </div>
       <div>
         <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Lugar</dt>

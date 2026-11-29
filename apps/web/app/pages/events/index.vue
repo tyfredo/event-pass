@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import EventCard from '~/components/events/EventCard.vue';
+import UiIcon from '~/components/ui/Icon.vue';
 import { useEventsStore } from '~/stores/events';
 import { useAuthStore } from '~/stores/auth';
 import type { EventStatus } from '~/types/events';
+
+useHead({ title: 'Eventos · EventPass' });
 
 const eventsStore = useEventsStore();
 const auth = useAuthStore();
@@ -17,6 +20,22 @@ const filters: ReadonlyArray<{ value: Filter; label: string }> = [
   { value: 'closed', label: 'Cerrados' },
 ];
 
+const search = ref('');
+
+const normalize = (value: string) =>
+  value
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+
+const visibleEvents = computed(() => {
+  const term = normalize(search.value.trim());
+  if (!term) return eventsStore.events;
+  return eventsStore.events.filter((event) =>
+    normalize(`${event.title} ${event.location} ${event.description}`).includes(term)
+  );
+});
+
 async function loadEvents() {
   await eventsStore.fetchEvents(selectedFilter.value === 'all' ? undefined : selectedFilter.value);
 }
@@ -27,30 +46,37 @@ watch(selectedFilter, loadEvents);
 
 <template>
   <section>
-    <div
-      v-if="route.query.unauthorized"
-      class="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-800"
-    >
+    <UiAlert v-if="route.query.unauthorized" variant="warning" class="mb-6">
       El panel de gestión de eventos es exclusivo para usuarios con rol <strong>Organizador</strong>.
-    </div>
+    </UiAlert>
 
-    <div class="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div>
-        <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Eventos Disponibles</h1>
-        <p class="text-sm text-slate-600">
-          Explora los próximos eventos y consulta la disponibilidad de lugares.
-        </p>
-      </div>
+    <UiPageHeader
+      eyebrow="Catálogo"
+      title="Eventos disponibles"
+      description="Explora los próximos eventos y consulta la disponibilidad de lugares."
+    />
 
-      <div class="inline-flex rounded-lg border border-slate-200 bg-white p-1 shadow-xs" role="group" aria-label="Filtrar por estado">
+    <div class="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <label class="relative block w-full sm:max-w-sm">
+        <span class="sr-only">Buscar eventos</span>
+        <UiIcon name="search" :size="18" class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-slate-400" />
+        <input
+          v-model="search"
+          type="search"
+          placeholder="Buscar por nombre o lugar"
+          class="field-input pl-10"
+        />
+      </label>
+
+      <div class="inline-flex self-start rounded-xl bg-slate-200/60 p-1" role="group" aria-label="Filtrar por estado">
         <button
           v-for="filter in filters"
           :key="filter.value"
           type="button"
-          class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+          class="rounded-lg px-4 py-1.5 text-sm font-semibold transition"
           :class="
             selectedFilter === filter.value
-              ? 'bg-indigo-600 text-white'
+              ? 'bg-white text-indigo-700 shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
           "
           :aria-pressed="selectedFilter === filter.value"
@@ -61,44 +87,56 @@ watch(selectedFilter, loadEvents);
       </div>
     </div>
 
-    <div
-      v-if="eventsStore.error"
-      class="mb-6 rounded-lg border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"
-      role="alert"
-    >
+    <UiAlert v-if="eventsStore.error" variant="error" class="mb-6">
       {{ eventsStore.error }}
-    </div>
+    </UiAlert>
 
-    <!-- `loaded` evita mostrar "vacío" antes de la primera carga (también en SSR) -->
     <div
       v-if="eventsStore.loading.list || !eventsStore.loaded.list"
-      class="flex flex-col items-center gap-3 py-16 text-sm font-medium text-slate-500"
+      class="flex flex-col items-center gap-3 py-20 text-sm font-medium text-slate-500"
     >
       <span class="text-indigo-600"><UiSpinner size="lg" label="Cargando catálogo de eventos..." /></span>
       Cargando catálogo de eventos...
     </div>
 
-    <div v-else-if="eventsStore.events.length > 0" class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      <EventCard v-for="evt in eventsStore.events" :key="evt.id" :event="evt">
-        <template v-if="!auth.isOrganizer && evt.status === 'open' && evt.availableSeats > 0" #actions>
-          <NuxtLink
-            :to="`/events/${evt.id}`"
-            class="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-indigo-700"
-          >
-            Inscribirme
-          </NuxtLink>
-        </template>
-      </EventCard>
-    </div>
-
-    <div
-      v-else-if="!eventsStore.error"
-      class="rounded-xl border border-dashed border-slate-300 bg-white p-12 text-center"
-    >
-      <p class="text-base font-semibold text-slate-700">No hay eventos para mostrar</p>
-      <p class="mt-1 text-sm text-slate-500">
-        Prueba cambiando el filtro de estado o crea un nuevo evento como organizador.
+    <template v-else-if="visibleEvents.length > 0">
+      <p class="mb-4 text-sm text-slate-500">
+        {{ visibleEvents.length }} {{ visibleEvents.length === 1 ? 'evento' : 'eventos' }}
       </p>
-    </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <EventCard v-for="evt in visibleEvents" :key="evt.id" :event="evt">
+          <template v-if="!auth.isOrganizer" #actions>
+            <UiButton
+              v-if="evt.status === 'open' && evt.availableSeats > 0"
+              :to="`/events/${evt.id}`"
+              size="sm"
+              block
+            >
+              Inscribirme
+              <UiIcon name="arrow-right" :size="16" />
+            </UiButton>
+            <UiButton v-else :to="`/events/${evt.id}`" variant="secondary" size="sm" block>
+              Ver detalles
+            </UiButton>
+          </template>
+        </EventCard>
+      </div>
+    </template>
+
+    <UiEmptyState
+      v-else-if="!eventsStore.error && search.trim()"
+      icon="search"
+      title="No encontramos eventos con esa búsqueda"
+      description="Prueba con otra palabra o cambia el filtro de estado."
+    >
+      <UiButton variant="secondary" size="sm" @click="search = ''">Limpiar búsqueda</UiButton>
+    </UiEmptyState>
+
+    <UiEmptyState
+      v-else-if="!eventsStore.error"
+      icon="calendar"
+      title="No hay eventos para mostrar"
+      description="Prueba cambiando el filtro de estado o vuelve más tarde."
+    />
   </section>
 </template>

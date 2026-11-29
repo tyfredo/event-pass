@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import PassTicket from '~/components/pass/PassTicket.vue'
+import UiIcon from '~/components/ui/Icon.vue'
 import { getErrorMessage, passPath, useRegistrations } from '~/composables/useRegistrations'
 import { useAuthStore } from '~/stores/auth'
 import { useEventsStore } from '~/stores/events'
@@ -39,7 +40,16 @@ onMounted(async () => {
 const canRegister = computed(() => event.value?.status === 'open' && event.value.availableSeats > 0)
 
 const formatDate = (iso: string) =>
-  new Intl.DateTimeFormat('es-MX', { dateStyle: 'long', timeStyle: 'short' }).format(new Date(iso))
+  new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(
+    new Date(iso),
+  )
+
+const formatTime = (iso: string) => new Intl.DateTimeFormat('es-MX', { timeStyle: 'short' }).format(new Date(iso))
+
+const occupancy = computed(() => {
+  if (!event.value || event.value.capacity <= 0) return 0
+  return Math.min(100, Math.round((event.value.registeredCount / event.value.capacity) * 100))
+})
 
 const handleRegister = async () => {
   loading.value = true
@@ -57,67 +67,149 @@ const handleRegister = async () => {
 </script>
 
 <template>
-  <div>
-    <div class="mx-auto max-w-2xl space-y-6">
-      <NuxtLink to="/events" class="inline-flex text-sm font-semibold text-indigo-600 hover:text-indigo-700">
-        &larr; Volver a eventos
-      </NuxtLink>
+  <div class="space-y-8">
+    <NuxtLink
+      to="/events"
+      class="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-indigo-600"
+    >
+      <UiIcon name="arrow-left" :size="16" />
+      Volver a eventos
+    </NuxtLink>
 
-      <div
-        v-if="!event && (eventStatus === 'idle' || eventStatus === 'pending' || eventsStore.loading.detail)"
-        class="flex flex-col items-center gap-3 py-16 text-sm font-medium text-slate-500"
+    <div
+      v-if="!event && (eventStatus === 'idle' || eventStatus === 'pending' || eventsStore.loading.detail)"
+      class="flex flex-col items-center gap-3 py-20 text-sm font-medium text-slate-500"
+    >
+      <span class="text-indigo-600"><UiSpinner size="lg" label="Cargando evento..." /></span>
+      Cargando evento...
+    </div>
+
+    <UiEmptyState
+      v-else-if="!event"
+      icon="x-circle"
+      title="No pudimos mostrar este evento"
+      :description="eventsStore.error ?? 'El evento no existe.'"
+    >
+      <UiButton to="/events" variant="secondary" size="sm">Ver todos los eventos</UiButton>
+    </UiEmptyState>
+
+    <template v-else>
+      <section
+        class="hero-gradient overflow-hidden rounded-3xl px-6 py-8 text-white sm:px-10 sm:py-10"
+        :class="{ 'lg:min-h-64 lg:pr-[28rem]': pass && registration }"
       >
-        <span class="text-indigo-600"><UiSpinner size="lg" label="Cargando evento..." /></span>
-        Cargando evento...
-      </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1"
+            :class="event.status === 'open' ? 'bg-emerald-400/20 text-emerald-100 ring-emerald-300/40' : 'bg-white/10 text-indigo-100 ring-white/20'"
+          >
+            <span class="h-1.5 w-1.5 rounded-full" :class="event.status === 'open' ? 'bg-emerald-300' : 'bg-indigo-200'" />
+            {{ event.status === 'open' ? 'Inscripciones abiertas' : 'Inscripciones cerradas' }}
+          </span>
+        </div>
+        <h1 class="mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{{ event.title }}</h1>
+        <p v-if="event.description" class="mt-3 max-w-2xl text-indigo-100">{{ event.description }}</p>
+      </section>
 
-      <UiAlert v-else-if="!event" variant="error">
-        {{ eventsStore.error ?? 'El evento no existe.' }}
-      </UiAlert>
+      <div class="grid gap-6 lg:grid-cols-[1fr_24rem]" :class="{ 'lg:items-start': !(pass && registration) }">
+        <div class="flex flex-col gap-6">
+          <section class="surface p-6">
+            <h2 class="text-sm font-bold uppercase tracking-[0.16em] text-slate-400">Detalles del evento</h2>
+            <dl class="mt-5 grid gap-4 sm:grid-cols-2">
+              <div class="flex gap-3">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <UiIcon name="calendar" />
+                </span>
+                <div>
+                  <dt class="text-xs font-semibold text-slate-500">Fecha</dt>
+                  <dd class="font-semibold text-slate-900 first-letter:uppercase">{{ formatDate(event.startsAt) }}</dd>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <UiIcon name="clock" />
+                </span>
+                <div>
+                  <dt class="text-xs font-semibold text-slate-500">Hora</dt>
+                  <dd class="font-semibold text-slate-900">{{ formatTime(event.startsAt) }}</dd>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <UiIcon name="map-pin" />
+                </span>
+                <div>
+                  <dt class="text-xs font-semibold text-slate-500">Lugar</dt>
+                  <dd class="font-semibold text-slate-900">{{ event.location || 'Por definir' }}</dd>
+                </div>
+              </div>
+              <div class="flex gap-3">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-indigo-50 text-indigo-600">
+                  <UiIcon name="users" />
+                </span>
+                <div class="flex-1">
+                  <dt class="text-xs font-semibold text-slate-500">Lugares disponibles</dt>
+                  <dd class="font-semibold text-slate-900">{{ event.availableSeats }} de {{ event.capacity }}</dd>
+                  <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100" aria-hidden="true">
+                    <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-500" :style="{ width: `${occupancy}%` }" />
+                  </div>
+                </div>
+              </div>
+            </dl>
+          </section>
 
-      <template v-else>
-        <section class="space-y-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-          <div class="flex items-start justify-between gap-3">
-            <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{{ event.title }}</h1>
-            <UiBadge :variant="event.status === 'open' ? 'success' : 'danger'" class="mt-1 shrink-0">
-              {{ event.status === 'open' ? 'Abierto' : 'Cerrado' }}
-            </UiBadge>
+          <section
+            v-if="pass && registration"
+            class="surface flex flex-1 flex-col justify-center gap-4 p-6"
+            aria-label="Tu inscripción"
+          >
+            <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-3">
+                <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-600">
+                  <UiIcon name="check-circle" :size="22" />
+                </span>
+                <div>
+                  <p class="font-bold text-slate-900">¡Ya estás inscrito!</p>
+                  <p class="text-sm text-slate-500">
+                    Tu folio es <span class="font-mono font-bold text-indigo-600">{{ registration.folio }}</span>
+                  </p>
+                </div>
+              </div>
+              <UiButton :to="passPath(registration.id)" class="sm:shrink-0" data-testid="view-pass">
+                <UiIcon name="qr" :size="18" />
+                Ver pase
+              </UiButton>
+            </div>
+            <p class="text-sm text-slate-600">Abre tu pase para descargar el QR, imprimirlo o mostrarlo en la entrada.</p>
+          </section>
+        </div>
+
+        <aside
+          v-if="pass && registration"
+          class="relative z-10 order-first lg:order-none lg:-mt-48 lg:mr-6 lg:self-start"
+          aria-label="Tu pase de acceso"
+        >
+          <div class="rounded-3xl shadow-[var(--shadow-lift)]">
+            <PassTicket :pass="pass" />
           </div>
-          <p v-if="event.description" class="text-slate-600">{{ event.description }}</p>
-          <dl class="grid gap-3 sm:grid-cols-3">
-            <div class="rounded-2xl bg-slate-50 px-4 py-3">
-              <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Fecha</dt>
-              <dd class="mt-1 text-sm font-semibold text-slate-900">{{ formatDate(event.startsAt) }}</dd>
-            </div>
-            <div class="rounded-2xl bg-slate-50 px-4 py-3">
-              <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Lugar</dt>
-              <dd class="mt-1 text-sm font-semibold text-slate-900">{{ event.location || 'Por definir' }}</dd>
-            </div>
-            <div class="rounded-2xl bg-slate-50 px-4 py-3">
-              <dt class="text-xs font-bold uppercase tracking-wide text-slate-500">Lugares disponibles</dt>
-              <dd class="mt-1 text-sm font-semibold text-slate-900">{{ event.availableSeats }} / {{ event.capacity }}</dd>
-            </div>
-          </dl>
-        </section>
+        </aside>
 
-        <template v-if="pass && registration">
-          <UiAlert variant="success" title="¡Ya estás inscrito!">
-            Guarda tu folio o abre tu pase para descargar el QR o imprimirlo.
-          </UiAlert>
-          <PassTicket :pass="pass" />
-          <UiButton :to="passPath(registration.id)" block data-testid="view-pass">Ver pase</UiButton>
-        </template>
+        <aside v-else class="surface p-6 lg:sticky lg:top-24">
+          <p class="font-bold text-slate-900">Asegura tu lugar</p>
+          <p class="mt-1 text-sm text-slate-500">
+            Al inscribirte recibes un folio único y un pase con código QR para entrar al evento.
+          </p>
 
-        <template v-else>
-          <UiAlert v-if="errorMessage" variant="error">{{ errorMessage }}</UiAlert>
+          <UiAlert v-if="errorMessage" variant="error" class="mt-4">{{ errorMessage }}</UiAlert>
 
-          <UiButton v-if="canRegister" size="lg" block :loading="loading" @click="handleRegister">
+          <UiButton v-if="canRegister" size="lg" block class="mt-5" :loading="loading" @click="handleRegister">
+            <UiIcon v-if="!loading" name="ticket" :size="18" />
             {{ loading ? 'Inscribiendo...' : 'Inscribirme' }}
           </UiButton>
 
-          <UiAlert v-else variant="warning">Este evento ya no acepta inscripciones.</UiAlert>
-        </template>
-      </template>
-    </div>
+          <UiAlert v-else variant="warning" class="mt-5">Este evento ya no acepta inscripciones.</UiAlert>
+        </aside>
+      </div>
+    </template>
   </div>
 </template>
