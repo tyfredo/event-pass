@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import AuthShell from '~/components/auth/AuthShell.vue'
+
 definePageMeta({ middleware: 'guest' })
 useHead({ title: 'Iniciar sesión · EventPass' })
 
@@ -39,13 +41,8 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6 sm:py-6">
-    <div class="space-y-1 text-center">
-      <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Iniciar sesión</h1>
-      <p class="text-sm text-slate-600">Entra para ver tus eventos e inscripciones.</p>
-    </div>
-
-    <form class="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200" novalidate @submit.prevent="handleSubmit">
+  <AuthShell title="Bienvenido de nuevo" subtitle="Inicia sesión para ver tus eventos e inscripciones.">
+    <form class="space-y-5" novalidate @submit.prevent="handleSubmit">
       <UiAlert v-if="errorMessage" variant="error">{{ errorMessage }}</UiAlert>
 
       <UiInput
@@ -66,12 +63,12 @@ async function handleSubmit() {
         :error="errors.password"
       />
 
-      <UiButton type="submit" block :loading="submitting">
+      <UiButton type="submit" size="lg" block :loading="submitting">
         {{ submitting ? 'Entrando...' : 'Entrar' }}
       </UiButton>
     </form>
 
-    <p class="text-center text-sm text-slate-600">
+    <template #footer>
       ¿No tienes cuenta?
       <NuxtLink
         :to="{ path: '/register', query: route.query.redirect ? { redirect: route.query.redirect } : {} }"
@@ -79,6 +76,6 @@ async function handleSubmit() {
       >
         Regístrate
       </NuxtLink>
-    </p>
-  </div>
+    </template>
+  </AuthShell>
 </template>

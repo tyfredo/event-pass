@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import type { Role, SelectOption } from '~/types'
+import AuthShell from '~/components/auth/AuthShell.vue'
+import UiIcon from '~/components/ui/Icon.vue'
+import type { IconName, Role } from '~/types'
 
 definePageMeta({ middleware: 'guest' })
 useHead({ title: 'Crear cuenta · EventPass' })
@@ -7,9 +9,9 @@ useHead({ title: 'Crear cuenta · EventPass' })
 const auth = useAuthStore()
 const route = useRoute()
 
-const roleOptions: SelectOption[] = [
-  { value: 'attendee', label: 'Asistente: quiero inscribirme a eventos' },
-  { value: 'organizer', label: 'Organizador: quiero crear eventos' },
+const roleOptions: Array<{ value: Role; title: string; text: string; icon: IconName }> = [
+  { value: 'attendee', title: 'Asistente', text: 'Quiero inscribirme a eventos', icon: 'ticket' },
+  { value: 'organizer', title: 'Organizador', text: 'Quiero crear y gestionar eventos', icon: 'calendar' },
 ]
 
 const form = reactive({
@@ -69,22 +71,35 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto flex max-w-md flex-col gap-6 sm:py-6">
-    <div class="space-y-1 text-center">
-      <h1 class="text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Crear cuenta</h1>
-      <p class="text-sm text-slate-600">Elige tu rol para ver las opciones que te corresponden.</p>
-    </div>
-
-    <form class="space-y-5 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200" novalidate @submit.prevent="handleSubmit">
+  <AuthShell title="Crea tu cuenta" subtitle="Elige tu rol para ver las opciones que te corresponden.">
+    <form class="space-y-5" novalidate @submit.prevent="handleSubmit">
       <UiAlert v-if="errorMessage" variant="error">{{ errorMessage }}</UiAlert>
 
-      <UiInput
-        v-model="form.name"
-        label="Nombre completo"
-        autocomplete="name"
-        required
-        :error="errors.name"
-      />
+      <fieldset>
+        <legend class="field-label">¿Cómo usarás EventPass?</legend>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <label
+            v-for="option in roleOptions"
+            :key="option.value"
+            class="relative flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-300"
+            :class="form.role === option.value ? 'border-indigo-500 bg-indigo-50/60 ring-1 ring-indigo-500' : 'border-slate-200 hover:border-slate-300'"
+          >
+            <input v-model="form.role" type="radio" name="role" :value="option.value" class="sr-only" />
+            <span
+              class="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+              :class="form.role === option.value ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-500'"
+            >
+              <UiIcon :name="option.icon" :size="20" />
+            </span>
+            <span>
+              <span class="block text-sm font-bold text-slate-900">{{ option.title }}</span>
+              <span class="block text-xs text-slate-500">{{ option.text }}</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <UiInput v-model="form.name" label="Nombre completo" autocomplete="name" required :error="errors.name" />
       <UiInput
         v-model="form.email"
         label="Correo"
@@ -103,7 +118,6 @@ async function handleSubmit() {
         required
         :error="errors.password"
       />
-      <UiSelect v-model="form.role" label="Rol" :options="roleOptions" required />
       <UiInput
         v-if="isOrganizer"
         v-model="form.organizerCode"
@@ -114,12 +128,12 @@ async function handleSubmit() {
         :error="errors.organizerCode"
       />
 
-      <UiButton type="submit" block :loading="submitting">
+      <UiButton type="submit" size="lg" block :loading="submitting">
         {{ submitting ? 'Creando cuenta...' : 'Crear cuenta' }}
       </UiButton>
     </form>
 
-    <p class="text-center text-sm text-slate-600">
+    <template #footer>
       ¿Ya tienes cuenta?
       <NuxtLink
         :to="{ path: '/login', query: route.query.redirect ? { redirect: route.query.redirect } : {} }"
@@ -127,6 +141,6 @@ async function handleSubmit() {
       >
         Inicia sesión
       </NuxtLink>
-    </p>
-  </div>
+    </template>
+  </AuthShell>
 </template>

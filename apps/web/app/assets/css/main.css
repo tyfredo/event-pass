@@ -1,12 +1,18 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 18px 40px -16px rgb(79 70 229 / 0.28);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    @apply bg-slate-50 font-sans text-slate-900 antialiased;
   }
 
   ::selection {
@@ -15,6 +21,39 @@
 
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-indigo-500;
+  }
+}
+
+@layer components {
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-slate-700;
+  }
+
+  .field-input {
+    @apply block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100;
+  }
+
+  .surface {
+    @apply rounded-3xl bg-white ring-1 ring-slate-200/80;
+    box-shadow: var(--shadow-card);
+  }
+
+  .hero-gradient {
+    background:
+      radial-gradient(60rem 30rem at 10% -10%, rgb(129 140 248 / 0.35), transparent 60%),
+      radial-gradient(40rem 24rem at 100% 0%, rgb(56 189 248 / 0.22), transparent 60%),
+      linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #6366f1 100%);
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

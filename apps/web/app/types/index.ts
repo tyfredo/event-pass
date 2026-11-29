@@ -49,3 +49,30 @@ export interface SelectOption {
 }
 
 
+
+export type IconName =
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'calendar'
+  | 'chart'
+  | 'check'
+  | 'check-circle'
+  | 'clock'
+  | 'copy'
+  | 'download'
+  | 'edit'
+  | 'inbox'
+  | 'lock'
+  | 'logout'
+  | 'mail'
+  | 'map-pin'
+  | 'plus'
+  | 'printer'
+  | 'qr'
+  | 'search'
+  | 'shield'
+  | 'sparkles'
+  | 'ticket'
+  | 'user'
+  | 'users'
+  | 'x-circle'
