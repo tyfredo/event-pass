@@ -7,6 +7,7 @@ import { fromDatetimeLocal, toDatetimeLocal } from '~/utils/datetime';
 import { validateEventForm } from '~/utils/event-validation';
 
 definePageMeta({ middleware: 'organizer' });
+useHead({ title: 'Editar evento · EventPass' });
 
 const route = useRoute();
 const auth = useAuthStore();
@@ -90,22 +91,24 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <section class="mx-auto max-w-2xl">
-    <div class="mb-6">
-      <NuxtLink to="/organizer/events" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">
-        ← Volver a Mis Eventos
-      </NuxtLink>
-      <h1 class="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">Editar Evento</h1>
-    </div>
+  <section class="mx-auto max-w-3xl">
+    <UiPageHeader
+      back-to="/organizer/events"
+      back-label="Volver a Mis eventos"
+      eyebrow="Organizador"
+      title="Editar evento"
+      description="Actualiza los datos del evento. El aforo no puede ser menor que los inscritos."
+    />
 
-    <div v-if="!ready || eventsStore.loading.detail" class="py-12 text-center text-sm text-slate-500">
+    <div v-if="!ready || eventsStore.loading.detail" class="surface flex flex-col items-center gap-3 py-16 text-sm font-medium text-slate-500">
+      <span class="text-indigo-600"><UiSpinner size="lg" label="Cargando datos del evento..." /></span>
       Cargando datos del evento...
     </div>
 
     <!-- Evento inexistente o error de red (antes esta pantalla quedaba en blanco) -->
     <div
       v-else-if="!current"
-      class="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800"
+      class="rounded-2xl bg-rose-50 p-6 text-sm text-rose-800 ring-1 ring-rose-100"
       role="alert"
     >
       {{ eventsStore.error || 'No se encontró el evento solicitado.' }}
@@ -113,7 +116,7 @@ async function handleSubmit() {
 
     <div
       v-else-if="!isOwner"
-      class="rounded-xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-800"
+      class="rounded-2xl bg-rose-50 p-6 text-sm text-rose-800 ring-1 ring-rose-100"
       role="alert"
     >
       <strong>Acceso denegado (NOT_EVENT_OWNER):</strong> Este evento pertenece a otro organizador y no puedes editarlo.
@@ -121,11 +124,11 @@ async function handleSubmit() {
 
     <form
       v-else
-      class="space-y-5 rounded-xl border border-slate-200 bg-white p-6 shadow-xs"
+      class="surface space-y-6 p-6 sm:p-8"
       novalidate
       @submit.prevent="handleSubmit"
     >
-      <div class="rounded-lg bg-slate-50 p-3.5 text-xs text-slate-600">
+      <div class="rounded-2xl bg-indigo-50/70 px-4 py-3 text-sm text-indigo-900 ring-1 ring-indigo-100">
         Asistentes registrados actualmente:
         <strong class="text-slate-900">{{ current.registeredCount }}</strong>
         (el aforo mínimo permitido es {{ Math.max(1, current.registeredCount) }}).
@@ -133,49 +136,49 @@ async function handleSubmit() {
 
       <div
         v-if="validationError || eventsStore.error"
-        class="rounded-lg border border-rose-200 bg-rose-50 p-3.5 text-sm text-rose-700"
+        class="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 ring-1 ring-rose-100"
         role="alert"
       >
         {{ validationError || eventsStore.error }}
       </div>
 
       <div>
-        <label for="title" class="mb-1 block text-sm font-semibold text-slate-700">Título del evento *</label>
+        <label for="title" class="field-label">Título del evento *</label>
         <input
           id="title"
           v-model="form.title"
           type="text"
           required
           maxlength="120"
-          class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          class="field-input"
         />
       </div>
 
       <div>
-        <label for="description" class="mb-1 block text-sm font-semibold text-slate-700">Descripción</label>
+        <label for="description" class="field-label">Descripción</label>
         <textarea
           id="description"
           v-model="form.description"
           rows="3"
           maxlength="2000"
-          class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+          class="field-input"
         />
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label for="location" class="mb-1 block text-sm font-semibold text-slate-700">Ubicación</label>
+          <label for="location" class="field-label">Ubicación</label>
           <input
             id="location"
             v-model="form.location"
             type="text"
             maxlength="200"
-            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            class="field-input"
           />
         </div>
 
         <div>
-          <label for="capacity" class="mb-1 block text-sm font-semibold text-slate-700">Aforo máximo *</label>
+          <label for="capacity" class="field-label">Aforo máximo *</label>
           <input
             id="capacity"
             v-model.number="form.capacity"
@@ -183,14 +186,14 @@ async function handleSubmit() {
             :min="Math.max(1, current.registeredCount)"
             step="1"
             required
-            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            class="field-input"
           />
         </div>
       </div>
 
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
-          <label for="startsAt" class="mb-1 block text-sm font-semibold text-slate-700">
+          <label for="startsAt" class="field-label">
             Fecha y hora de inicio *
           </label>
           <input
@@ -198,16 +201,16 @@ async function handleSubmit() {
             v-model="form.startsAt"
             type="datetime-local"
             required
-            class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            class="field-input"
           />
         </div>
 
         <div>
-          <label for="status" class="mb-1 block text-sm font-semibold text-slate-700">Estado del evento</label>
+          <label for="status" class="field-label">Estado del evento</label>
           <select
             id="status"
             v-model="form.status"
-            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            class="field-input"
           >
             <option value="open">Abierto (open)</option>
             <option value="closed">Cerrado (closed)</option>
@@ -215,17 +218,17 @@ async function handleSubmit() {
         </div>
       </div>
 
-      <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
+      <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-end">
         <NuxtLink
           to="/organizer/events"
-          class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+          class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50"
         >
           Cancelar
         </NuxtLink>
         <button
           type="submit"
           :disabled="eventsStore.loading.saving"
-          class="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-50"
+          class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm shadow-indigo-600/30 transition hover:bg-indigo-700 disabled:opacity-60"
         >
           {{ eventsStore.loading.saving ? 'Actualizando...' : 'Guardar Cambios' }}
         </button>
