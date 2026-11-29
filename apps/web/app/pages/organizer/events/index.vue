@@ -79,6 +79,20 @@ watch(() => auth.user?.uid, loadMyEvents);
             <UiIcon name="edit" :size="16" />
             Editar
           </UiButton>
+          <div class="grid w-full grid-cols-3 gap-2">
+            <UiButton :to="`/organizer/events/${evt.id}/registrations`" variant="ghost" size="sm">
+              <UiIcon name="users" :size="16" />
+              Inscritos
+            </UiButton>
+            <UiButton :to="`/organizer/events/${evt.id}/checkin`" variant="ghost" size="sm">
+              <UiIcon name="qr" :size="16" />
+              Check-in
+            </UiButton>
+            <UiButton :to="`/organizer/events/${evt.id}/report`" variant="ghost" size="sm">
+              <UiIcon name="chart" :size="16" />
+              Reporte
+            </UiButton>
+          </div>
           <UiButton
             :variant="evt.status === 'open' ? 'danger' : 'primary'"
             size="sm"
