@@ -1,6 +1,11 @@
 import 'dotenv/config'
 import { auth, db } from '../config/firebase.js'
 
+const DEV_PROJECT = process.env.FIREBASE_DEV_PROJECT_ID ?? 'event-pass-511ff'
+if (process.env.FIREBASE_PROJECT_ID !== DEV_PROJECT) {
+    console.error(`Seed bloqueado: FIREBASE_PROJECT_ID es "${process.env.FIREBASE_PROJECT_ID}", solo se permite "${DEV_PROJECT}".`)
+    process.exit(1)
+}
 
 const PASSWORD = 'Password123'
 const now = new Date().toISOString()
@@ -37,6 +42,7 @@ async function main() {
     await db.recursiveDelete(db.collection('registrationIndex'))
     await db.collection('registrations').doc('EVT-SEED01').delete()
     await db.collection('registrations').doc('EVT-SEED02').delete()
+    await db.recursiveDelete(db.collection('checkins'))
 
     const org1 = uids['org1@eventpass.test']!
     const events = [
