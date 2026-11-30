@@ -61,22 +61,22 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col bg-slate-50 text-slate-900">
-    <header class="sticky top-0 z-30 border-b border-slate-200/70 bg-white/85 backdrop-blur-lg">
-      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6" aria-label="Principal">
+  <div class="flex min-h-screen flex-col text-slate-900">
+    <header class="sticky top-0 z-30 px-3 pt-3 sm:px-6 sm:pt-4">
+      <nav class="glass relative mx-auto flex max-w-5xl items-center justify-between gap-4 rounded-full py-2 pr-2 pl-4 sm:pl-5" aria-label="Principal">
         <NuxtLink to="/" class="group flex items-center gap-2.5 text-lg font-extrabold tracking-tight text-slate-900">
           <span
             aria-hidden="true"
-            class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 text-white shadow-md shadow-indigo-600/30 transition group-hover:scale-105"
+            class="grid h-8 w-8 place-items-center rounded-full bg-slate-900 text-white transition group-hover:scale-105"
           >
             <UiIcon name="ticket" :size="18" :stroke-width="2" />
           </span>
-          <span>Event<span class="text-indigo-600">Pass</span></span>
+          <span>EventPass</span>
         </NuxtLink>
 
         <button
           type="button"
-          class="rounded-xl p-2 text-slate-600 transition hover:bg-slate-100 md:hidden"
+          class="rounded-full p-2 text-slate-700 transition hover:bg-white/60 md:hidden"
           :aria-expanded="menuOpen"
           aria-controls="main-menu"
           aria-label="Abrir menú"
@@ -87,15 +87,15 @@ async function handleLogout() {
 
         <div
           id="main-menu"
-          class="absolute inset-x-0 top-full flex-col gap-4 border-b border-slate-200 bg-white px-4 py-4 shadow-lg md:static md:flex md:flex-1 md:flex-row md:items-center md:justify-between md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+          class="absolute inset-x-0 top-full mt-2 flex-col gap-4 rounded-3xl bg-white/90 p-4 shadow-xl ring-1 ring-white/80 backdrop-blur-2xl md:static md:mt-0 md:flex md:flex-1 md:flex-row md:items-center md:justify-between md:rounded-none md:bg-transparent md:p-0 md:shadow-none md:ring-0 md:backdrop-blur-none"
           :class="menuOpen ? 'flex' : 'hidden'"
         >
           <ul class="flex flex-col gap-1 md:ml-6 md:flex-row md:items-center">
             <li v-for="link in links" :key="link.to">
               <NuxtLink
                 :to="link.to"
-                exact-active-class="!bg-indigo-50 !text-indigo-700"
-                class="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                exact-active-class="!bg-white/80 !text-slate-900 shadow-sm"
+                class="flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white/60 hover:text-slate-900"
               >
                 <UiIcon :name="link.icon" :size="17" />
                 {{ link.label }}
@@ -108,7 +108,7 @@ async function handleLogout() {
               <div class="flex items-center gap-2.5 text-sm">
                 <span
                   aria-hidden="true"
-                  class="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-indigo-100 to-sky-100 text-xs font-bold text-indigo-700 ring-2 ring-white"
+                  class="grid h-9 w-9 place-items-center rounded-full bg-white/80 text-xs font-bold text-slate-800 ring-1 ring-white"
                 >
                   {{ initials }}
                 </span>
@@ -137,14 +137,14 @@ async function handleLogout() {
       <slot />
     </main>
 
-    <footer class="border-t border-slate-200 bg-white">
+    <footer class="mt-8 border-t border-white/50 bg-white/30 backdrop-blur-xl">
       <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 text-sm sm:grid-cols-[1fr_auto] sm:items-center sm:px-6">
         <div class="space-y-1">
           <p class="flex items-center gap-2 font-extrabold text-slate-900">
-            <span class="grid h-7 w-7 place-items-center rounded-lg bg-indigo-600 text-white" aria-hidden="true">
+            <span class="grid h-7 w-7 place-items-center rounded-full bg-slate-900 text-white" aria-hidden="true">
               <UiIcon name="ticket" :size="14" :stroke-width="2" />
             </span>
-            <span>Event<span class="text-indigo-600">Pass</span></span>
+            <span>EventPass</span>
           </p>
           <p class="text-slate-500">Inscripciones, pases con QR y control de acceso para tus eventos.</p>
         </div>

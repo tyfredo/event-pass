@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import EventCard from '~/components/events/EventCard.vue'
+import PassQr from '~/components/pass/PassQr.vue'
 import UiIcon from '~/components/ui/Icon.vue'
 import { useEventsStore } from '~/stores/events'
 import type { IconName } from '~/types'
@@ -19,6 +20,15 @@ useHead({ title: 'EventPass · Inscripciones y pases con QR' })
 
 const eventsStore = useEventsStore()
 const upcoming = computed(() => eventsStore.events.slice(0, 3))
+
+const sampleEvents = [
+  { id: 'demo-1', title: 'Congreso de Cómputo en la Nube', location: 'Auditorio A', availableSeats: 98 },
+  { id: 'demo-2', title: 'Taller de Docker', location: 'Laboratorio 3', availableSeats: 12 },
+  { id: 'demo-3', title: 'Meetup Serverless', location: 'Sala Norte', availableSeats: 40 },
+]
+// El celular muestra los eventos reales; mientras cargan, unos de ejemplo.
+const phoneEvents = computed(() => (upcoming.value.length ? upcoming.value : sampleEvents))
+const todayLabel = new Intl.DateTimeFormat('es-MX', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())
 
 onMounted(() => {
   eventsStore.fetchEvents('open')
@@ -47,60 +57,78 @@ const steps = {
 
 <template>
   <div>
-    <section class="hero-gradient relative overflow-hidden text-white">
-      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:py-24">
-        <div class="space-y-7">
-          <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20 backdrop-blur">
-            <UiIcon name="sparkles" :size="14" />
-            Eventos sin filas ni papel
-          </span>
-          <h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
-            Inscríbete, recibe tu pase y entra con un
-            <span class="bg-gradient-to-r from-sky-300 to-indigo-200 bg-clip-text text-transparent">código QR</span>.
-          </h1>
-          <p class="max-w-xl text-base text-indigo-100 sm:text-lg">
-            EventPass conecta a organizadores y asistentes: aforo controlado, folios únicos y validación de acceso en
-            segundos.
-          </p>
-          <div class="flex flex-wrap gap-3">
-            <NuxtLink
-              to="/events"
-              class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-lg shadow-indigo-900/30 transition hover:bg-indigo-50"
-            >
-              Explorar eventos
-              <UiIcon name="arrow-right" :size="16" />
-            </NuxtLink>
-            <NuxtLink
-              to="/register"
-              class="inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold text-white ring-1 ring-white/40 transition hover:bg-white/10"
-            >
-              Crear cuenta gratis
-            </NuxtLink>
+    <section class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-14 pb-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:pt-20 lg:pb-24">
+      <div class="space-y-7">
+        <span class="glass inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-semibold text-slate-700">
+          <UiIcon name="calendar" :size="14" />
+          <span class="inline-block first-letter:uppercase">{{ todayLabel }}</span>
+        </span>
+        <h1 class="text-5xl leading-[1.02] font-bold tracking-tight text-slate-900 sm:text-6xl lg:text-7xl">
+          Tu pase,<br />listo para entrar.
+        </h1>
+        <p class="max-w-md text-base text-slate-700 sm:text-lg">
+          Inscríbete a eventos, recibe un folio único con código QR y valida tu entrada en segundos.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <UiButton to="/events" size="lg">
+            Explorar eventos
+            <UiIcon name="arrow-right" :size="18" />
+          </UiButton>
+          <UiButton to="/register" variant="secondary" size="lg">Crear cuenta</UiButton>
+        </div>
+        <p class="text-sm text-slate-600">Gratis para asistentes. Los organizadores se registran con su código.</p>
+      </div>
+
+      <div class="relative mx-auto flex w-full max-w-lg items-center justify-center sm:pl-40 lg:justify-end lg:pl-0" aria-hidden="true">
+        <!-- La tarjeta del QR queda detrás del celular, asomándose por la izquierda. -->
+        <div class="relative">
+          <div class="glass absolute top-1/2 right-[calc(100%-3.5rem)] z-0 hidden w-60 -translate-y-1/2 rounded-[1.75rem] p-5 pr-16 sm:block">
+            <p class="font-bold text-slate-900">Escanea tu pase</p>
+            <p class="text-xs text-slate-600">o ábrelo desde Mis inscripciones</p>
+            <div class="mt-4 rounded-2xl bg-white/80 p-3">
+              <PassQr value="EVP-2026-A3F9C1" :size="150" />
+            </div>
+            <div class="mt-4 space-y-2">
+              <div class="flex items-center justify-between rounded-2xl bg-white/60 px-3 py-2 text-xs">
+                <span class="font-semibold text-slate-900">Folio único</span>
+                <UiIcon name="ticket" :size="14" />
+              </div>
+              <div class="flex items-center justify-between rounded-2xl bg-white/60 px-3 py-2 text-xs">
+                <span class="font-semibold text-slate-900">Acceso validado</span>
+                <UiIcon name="check-circle" :size="14" />
+              </div>
+            </div>
+          </div>
+
+          <div class="relative z-10 w-64 rounded-[2.75rem] bg-slate-900 p-2.5 shadow-2xl shadow-slate-900/40">
+          <div class="overflow-hidden rounded-[2.2rem] bg-gradient-to-b from-indigo-50 to-indigo-100/90 px-4 pt-3 pb-5">
+            <div class="mx-auto mb-3 h-5 w-20 rounded-full bg-slate-900" />
+            <p class="text-[0.65rem] font-semibold text-slate-500 first-letter:uppercase">{{ todayLabel }}</p>
+            <p class="text-2xl font-bold text-slate-900">Próximos</p>
+            <p class="mb-3 text-[0.7rem] text-slate-500">{{ phoneEvents.length }} eventos con lugares</p>
+            <ul class="space-y-2">
+              <li
+                v-for="event in phoneEvents"
+                :key="event.id"
+                class="flex items-center gap-2.5 rounded-2xl bg-white/80 px-3 py-2.5 shadow-sm"
+              >
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-indigo-100 text-indigo-700">
+                  <UiIcon name="ticket" :size="14" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block truncate text-xs font-bold text-slate-900">{{ event.title }}</span>
+                  <span class="block truncate text-[0.65rem] text-slate-500">{{ event.location || 'Por definir' }}</span>
+                </span>
+                <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[0.6rem] font-bold text-indigo-700">{{ event.availableSeats }}</span>
+              </li>
+            </ul>
+            <div class="mt-4 flex justify-around rounded-full bg-white/70 py-2 text-[0.65rem] font-semibold text-slate-600">
+              <span class="text-slate-900">Eventos</span>
+              <span>Pases</span>
+              <span>Perfil</span>
+            </div>
           </div>
         </div>
-
-        <div class="relative mx-auto w-full max-w-sm" aria-hidden="true">
-          <div class="absolute -inset-6 rounded-[2.5rem] bg-white/10 blur-2xl" />
-          <div class="relative rotate-2 overflow-hidden rounded-3xl bg-white text-slate-900 shadow-2xl shadow-indigo-950/40">
-            <div class="bg-indigo-600 px-6 py-5 text-white">
-              <p class="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-indigo-200">Pase de acceso</p>
-              <p class="mt-1 text-lg font-extrabold">Congreso de Cómputo en la Nube</p>
-            </div>
-            <div class="grid grid-cols-[1fr_auto] items-center gap-4 px-6 py-5">
-              <div class="space-y-2 text-sm">
-                <p class="flex items-center gap-2 text-slate-600"><UiIcon name="calendar" :size="15" /> 12 dic · 10:00</p>
-                <p class="flex items-center gap-2 text-slate-600"><UiIcon name="map-pin" :size="15" /> Auditorio A</p>
-                <p class="pt-1 font-mono text-sm font-extrabold tracking-widest text-indigo-600">EVP-2026-A3F9C1</p>
-              </div>
-              <div class="grid h-20 w-20 place-items-center rounded-xl bg-slate-900 text-white">
-                <UiIcon name="qr" :size="44" :stroke-width="1.5" />
-              </div>
-            </div>
-            <div class="flex items-center gap-2 border-t border-dashed border-slate-200 bg-emerald-50 px-6 py-3 text-sm font-bold text-emerald-700">
-              <UiIcon name="check-circle" :size="18" />
-              Acceso permitido
-            </div>
-          </div>
         </div>
       </div>
     </section>

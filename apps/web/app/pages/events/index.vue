@@ -68,15 +68,15 @@ watch(selectedFilter, loadEvents);
         />
       </label>
 
-      <div class="inline-flex self-start rounded-xl bg-slate-200/60 p-1" role="group" aria-label="Filtrar por estado">
+      <div class="inline-flex self-start rounded-full bg-white/50 p-1 ring-1 ring-white/70 backdrop-blur" role="group" aria-label="Filtrar por estado">
         <button
           v-for="filter in filters"
           :key="filter.value"
           type="button"
-          class="rounded-lg px-4 py-1.5 text-sm font-semibold transition"
+          class="rounded-full px-4 py-1.5 text-sm font-semibold transition"
           :class="
             selectedFilter === filter.value
-              ? 'bg-white text-indigo-700 shadow-sm'
+              ? 'bg-slate-900 text-white shadow-sm'
               : 'text-slate-600 hover:text-slate-900'
           "
           :aria-pressed="selectedFilter === filter.value"

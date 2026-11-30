@@ -116,13 +116,13 @@ const formatTime = (iso: string | null) => {
 
       <template v-else>
         <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div class="inline-flex flex-wrap rounded-lg border border-slate-200 bg-white p-1" role="group" aria-label="Filtrar asistentes">
+          <div class="inline-flex flex-wrap rounded-full border border-white/80 bg-white/60 p-1 backdrop-blur" role="group" aria-label="Filtrar asistentes">
             <button
               v-for="option in filters"
               :key="option.value"
               type="button"
-              class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
-              :class="filter === option.value ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:text-slate-900'"
+              class="rounded-full px-3 py-1.5 text-xs font-semibold transition"
+              :class="filter === option.value ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'"
               :aria-pressed="filter === option.value"
               @click="filter = option.value"
             >
@@ -140,7 +140,7 @@ const formatTime = (iso: string | null) => {
         <div class="surface overflow-hidden">
           <div class="overflow-x-auto">
             <table class="min-w-full text-left text-sm">
-              <thead class="border-b border-slate-100 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
+              <thead class="border-b border-white/60 bg-white/40 text-xs font-bold uppercase tracking-wider text-slate-500">
                 <tr>
                   <th scope="col" class="px-5 py-3.5">Asistente</th>
                   <th scope="col" class="px-5 py-3.5">Folio</th>
@@ -149,7 +149,7 @@ const formatTime = (iso: string | null) => {
                 </tr>
               </thead>
               <tbody class="divide-y divide-slate-100">
-                <tr v-for="attendee in visible" :key="attendee.registrationId" class="transition hover:bg-slate-50/70">
+                <tr v-for="attendee in visible" :key="attendee.registrationId" class="transition hover:bg-white/50">
                   <td class="px-5 py-3.5">
                     <p class="font-semibold text-slate-900">{{ attendee.attendeeName || 'Sin nombre' }}</p>
                     <p class="text-xs text-slate-500">{{ attendee.attendeeEmail }}</p>

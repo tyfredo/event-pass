@@ -48,16 +48,16 @@ function confirmCancel() {
     <div class="flex flex-col sm:flex-row">
       <div
         class="flex items-center gap-3 px-6 py-4 sm:w-48 sm:flex-col sm:items-start sm:justify-center sm:py-6"
-        :class="isActive ? 'bg-gradient-to-br from-indigo-600 to-indigo-700 text-white' : 'bg-slate-100 text-slate-500'"
+        :class="isActive ? 'bg-gradient-to-br from-slate-800 to-slate-950 text-white' : 'bg-slate-100 text-slate-500'"
       >
         <span class="grid h-10 w-10 place-items-center rounded-xl" :class="isActive ? 'bg-white/15' : 'bg-white'">
           <UiIcon name="ticket" :size="20" />
         </span>
         <div>
-          <p class="text-[0.65rem] font-bold uppercase tracking-[0.18em]" :class="isActive ? 'text-indigo-200' : 'text-slate-400'">
+          <p class="text-[0.65rem] font-bold uppercase tracking-[0.18em]" :class="isActive ? 'text-slate-400' : 'text-slate-400'">
             Pase de acceso
           </p>
-          <p v-if="registeredOn" class="text-xs font-medium" :class="isActive ? 'text-indigo-100' : 'text-slate-500'">
+          <p v-if="registeredOn" class="text-xs font-medium" :class="isActive ? 'text-slate-300' : 'text-slate-500'">
             Desde el {{ registeredOn }}
           </p>
         </div>

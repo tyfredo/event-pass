@@ -15,7 +15,7 @@ const highlights: Array<{ icon: IconName; text: string }> = [
 </script>
 
 <template>
-  <div class="mx-auto grid max-w-5xl overflow-hidden rounded-[2rem] bg-white ring-1 ring-slate-200/80 shadow-[var(--shadow-card)] lg:grid-cols-[0.95fr_1.05fr]">
+  <div class="mx-auto grid max-w-5xl overflow-hidden glass rounded-[2rem] lg:grid-cols-[0.95fr_1.05fr]">
     <aside class="hero-gradient relative hidden flex-col justify-between p-10 text-white lg:flex">
       <div>
         <span class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold ring-1 ring-white/20">

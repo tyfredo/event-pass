@@ -29,7 +29,7 @@ const qrUrl = computed(() => {
 
 <template>
   <article
-    class="mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200"
+    class="mx-auto w-full max-w-sm overflow-hidden rounded-3xl bg-white/85 shadow-sm ring-1 ring-white/80 backdrop-blur-xl"
     :class="{ 'opacity-80': !isActive }"
   >
     <header class="flex items-start justify-between gap-3 bg-indigo-600 px-6 py-5 text-white">

@@ -26,16 +26,16 @@ const props = withDefaults(
 )
 
 const variantClasses: Record<ButtonVariant, string> = {
-  primary: 'bg-indigo-600 text-white hover:bg-indigo-700 focus-visible:outline-indigo-600',
-  secondary: 'bg-white text-slate-800 ring-1 ring-slate-300 hover:bg-slate-50 focus-visible:outline-slate-400',
+  primary: 'bg-slate-900 text-white shadow-lg shadow-slate-900/20 hover:bg-slate-800 focus-visible:outline-slate-900',
+  secondary: 'bg-white/70 text-slate-900 ring-1 ring-white/80 backdrop-blur hover:bg-white/90 focus-visible:outline-slate-400',
   danger: 'bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600',
-  ghost: 'bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-slate-400',
+  ghost: 'bg-transparent text-slate-700 hover:bg-white/60 hover:text-slate-900 focus-visible:outline-slate-400',
 }
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'px-3 py-1.5 text-sm rounded-lg',
-  md: 'px-4 py-2.5 text-sm rounded-xl',
-  lg: 'px-5 py-3 text-base rounded-xl',
+  sm: 'px-3.5 py-1.5 text-sm rounded-full',
+  md: 'px-5 py-2.5 text-sm rounded-full',
+  lg: 'px-6 py-3 text-base rounded-full',
 }
 
 const isDisabled = computed(() => props.disabled || props.loading)

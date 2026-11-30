@@ -19,10 +19,10 @@ const emit = defineEmits<{
 }>()
 
 const variantClasses: Record<AlertVariant, string> = {
-  info: 'bg-indigo-50 text-indigo-800 ring-indigo-200',
-  success: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-  warning: 'bg-amber-50 text-amber-900 ring-amber-200',
-  error: 'bg-red-50 text-red-700 ring-red-200',
+  info: 'bg-indigo-50/80 text-indigo-800 ring-indigo-200',
+  success: 'bg-emerald-50/80 text-emerald-800 ring-emerald-200',
+  warning: 'bg-amber-50/80 text-amber-900 ring-amber-200',
+  error: 'bg-red-50/80 text-red-700 ring-red-200',
 }
 
 const role = computed(() => (props.variant === 'error' || props.variant === 'warning' ? 'alert' : 'status'))
@@ -31,7 +31,7 @@ const role = computed(() => (props.variant === 'error' || props.variant === 'war
 <template>
   <div
     :role="role"
-    class="flex items-start gap-3 rounded-xl px-4 py-3 text-sm ring-1 ring-inset"
+    class="flex items-start gap-3 rounded-2xl px-4 py-3 text-sm ring-1 ring-inset backdrop-blur"
     :class="variantClasses[props.variant]"
   >
     <div class="flex-1 space-y-0.5">

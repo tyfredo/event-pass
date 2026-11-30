@@ -221,7 +221,7 @@ async function handleSubmit() {
       <div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:items-center sm:justify-end">
         <NuxtLink
           to="/organizer/events"
-          class="inline-flex items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-slate-800 ring-1 ring-slate-300 transition hover:bg-slate-50"
+          class="inline-flex items-center justify-center rounded-full bg-white/70 px-5 py-2.5 text-sm font-bold text-slate-800 ring-1 ring-white/80 backdrop-blur transition hover:bg-white/90"
         >
           Cancelar
         </NuxtLink>

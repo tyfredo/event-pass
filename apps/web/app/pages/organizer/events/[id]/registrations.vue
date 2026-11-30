@@ -97,7 +97,7 @@ function formatDate(iso: string) {
     <div v-else class="surface overflow-hidden">
       <div class="overflow-x-auto">
         <table class="min-w-full text-left text-sm">
-          <thead class="border-b border-slate-100 bg-slate-50/80 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <thead class="border-b border-white/60 bg-white/40 text-xs font-bold uppercase tracking-wider text-slate-500">
             <tr>
               <th scope="col" class="px-5 py-3.5">Asistente</th>
               <th scope="col" class="px-5 py-3.5">Folio</th>
@@ -106,7 +106,7 @@ function formatDate(iso: string) {
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-100">
-            <tr v-for="registration in visible" :key="registration.id" class="transition hover:bg-slate-50/70">
+            <tr v-for="registration in visible" :key="registration.id" class="transition hover:bg-white/50">
               <td class="px-5 py-3.5">
                 <div class="flex items-center gap-3">
                   <span
