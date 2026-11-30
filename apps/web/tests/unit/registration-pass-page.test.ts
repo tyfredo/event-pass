@@ -29,6 +29,8 @@ const stubs = {
   UiAlert: { props: ['title'], template: '<div role="alert">{{ title }} <slot /></div>' },
   UiButton: { props: ['to'], template: '<button><slot /></button>' },
   PassTicket: { props: ['pass'], template: '<article data-testid="ticket">{{ pass.folio }}</article>' },
+  HoloPass: true,
+  ClientOnly: { template: '<div><slot /></div>' },
   PassActions: {
     props: ['folio', 'qrValue'],
     template: '<div data-testid="actions" :data-qr="qrValue">{{ folio }}</div>',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import PassActions from '~/components/pass/PassActions.vue'
+import HoloPass from '~/components/pass/HoloPass.vue'
 import PassTicket from '~/components/pass/PassTicket.vue'
 import UiIcon from '~/components/ui/Icon.vue'
 import { getErrorMessage, useRegistrations } from '~/composables/useRegistrations'
@@ -78,10 +79,16 @@ useHead(() => ({
     <div v-else-if="pass" class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section class="relative flex justify-center rounded-[2rem] px-4 py-8 sm:px-10 sm:py-10">
         <div
-          class="no-print absolute inset-0 rounded-[2rem] bg-gradient-to-br from-indigo-100 via-sky-50 to-white ring-1 ring-indigo-100"
+          class="no-print absolute inset-0 rounded-[2rem] bg-white/40 ring-1 ring-white/70 backdrop-blur-xl"
           aria-hidden="true"
         />
-        <div class="relative w-full max-w-sm rounded-3xl shadow-[var(--shadow-lift)]">
+        <!-- En pantalla: Holo Card (frente con datos, reverso con QR). Al imprimir: el boleto normal. -->
+        <div class="relative print:hidden">
+          <ClientOnly>
+            <HoloPass :pass="pass" :width="340" />
+          </ClientOnly>
+        </div>
+        <div class="relative hidden w-full max-w-sm print:block">
           <PassTicket :pass="pass" />
         </div>
       </section>

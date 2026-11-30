@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import PassTicket from '~/components/pass/PassTicket.vue'
+import HoloPass from '~/components/pass/HoloPass.vue'
 import UiIcon from '~/components/ui/Icon.vue'
 import { getErrorMessage, passPath, useRegistrations } from '~/composables/useRegistrations'
 import { useAuthStore } from '~/stores/auth'
@@ -50,6 +50,15 @@ const occupancy = computed(() => {
   if (!event.value || event.value.capacity <= 0) return 0
   return Math.min(100, Math.round((event.value.registeredCount / event.value.capacity) * 100))
 })
+
+// El talón del boleto: al arrancarlo se hace la inscripción; si falla, el boleto vuelve a quedar completo.
+const torn = ref(false)
+
+const handleTear = async () => {
+  torn.value = true
+  await handleRegister()
+  if (!registration.value) torn.value = false
+}
 
 const handleRegister = async () => {
   loading.value = true
@@ -189,9 +198,9 @@ const handleRegister = async () => {
           class="relative z-10 order-first lg:order-none lg:-mt-48 lg:mr-6 lg:self-start"
           aria-label="Tu pase de acceso"
         >
-          <div class="rounded-3xl shadow-[var(--shadow-lift)]">
-            <PassTicket :pass="pass" />
-          </div>
+          <ClientOnly>
+            <HoloPass :pass="pass" :width="320" />
+          </ClientOnly>
         </aside>
 
         <aside v-else class="surface p-6 lg:sticky lg:top-24">
@@ -202,10 +211,44 @@ const handleRegister = async () => {
 
           <UiAlert v-if="errorMessage" variant="error" class="mt-4">{{ errorMessage }}</UiAlert>
 
-          <UiButton v-if="canRegister" size="lg" block class="mt-5" :loading="loading" @click="handleRegister">
-            <UiIcon v-if="!loading" name="ticket" :size="18" />
-            {{ loading ? 'Inscribiendo...' : 'Inscribirme' }}
-          </UiButton>
+          <div v-if="canRegister" class="mt-5 space-y-3">
+            <ClientOnly>
+            <UiTearTicket
+              :torn="torn"
+              :width="300"
+              :height="150"
+              :stub-size="96"
+              :radius="22"
+              :holes="10"
+              :rotate="-2"
+              :disabled="loading"
+              background="rgba(255,255,255,0.88)"
+              stub-background="#0f172a"
+              color="#0f172a"
+              border-color="rgba(255,255,255,0.9)"
+              aria-label="Arranca el talón para inscribirte"
+              class-name="mx-auto"
+              @tear="handleTear"
+            >
+              <div class="flex h-full flex-col justify-between p-4">
+                <div>
+                  <p class="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-indigo-700">Admisión general</p>
+                  <p class="mt-1 line-clamp-2 text-sm font-bold leading-snug">{{ event.title }}</p>
+                </div>
+                <p class="text-xs text-slate-500 first-letter:uppercase">{{ formatDate(event.startsAt) }}</p>
+              </div>
+              <template #stub>
+                <div class="flex h-full flex-col items-center justify-center gap-1.5 px-2 text-center text-white">
+                  <UiIcon name="ticket" :size="20" />
+                  <span class="text-[0.65rem] font-bold uppercase leading-tight tracking-wider">Arranca<br />aquí</span>
+                </div>
+              </template>
+            </UiTearTicket>
+            </ClientOnly>
+            <p class="text-center text-xs font-medium text-slate-500" role="status">
+              {{ loading ? 'Inscribiendo...' : 'Arrastra el talón (o presiona Enter) para inscribirte.' }}
+            </p>
+          </div>
 
           <UiAlert v-else variant="warning" class="mt-5">Este evento ya no acepta inscripciones.</UiAlert>
         </aside>
