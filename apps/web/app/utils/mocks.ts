@@ -4,6 +4,7 @@ import type {
   Role,
   UserProfile,
 } from '~/types'
+import type { CheckinEntry, CheckinResult } from '~/types/checkin'
 import type { EventItem, EventStatus } from '~/types/events'
 import type { Pass } from '~/types/pass'
 import type { Registration } from '~/types/registration'
@@ -94,6 +95,12 @@ const registrations: Registration[] = [
     createdAt: daysFromNow(-2),
   },
 ]
+
+interface MockCheckin extends CheckinEntry {
+  eventId: string
+}
+
+const checkins: MockCheckin[] = []
 
 export function mockTokenFor(uid: string) {
   return `${MOCK_TOKEN_PREFIX}${uid}`
@@ -310,6 +317,54 @@ function getPass(user: UserProfile, registrationId: string): Pass {
   }
 }
 
+function checkInAttendee(organizer: UserProfile, eventId: string, rawFolio: string): CheckinResult {
+  const folio = rawFolio.trim().toUpperCase()
+  if (!eventId || !folio) {
+    throw new ApiRequestError(400, 'VALIDATION_ERROR')
+  }
+
+  requireOwnEvent(eventId, organizer.uid)
+
+  const registration = registrations.find(
+    (item) => item.eventId === eventId && item.folio.toUpperCase() === folio,
+  )
+  if (!registration) {
+    throw new ApiRequestError(404, 'FOLIO_NOT_FOUND')
+  }
+  if (registration.status === 'cancelled') {
+    throw new ApiRequestError(409, 'REGISTRATION_CANCELLED')
+  }
+  if (checkins.some((item) => item.registrationId === registration.id)) {
+    throw new ApiRequestError(409, 'ALREADY_CHECKED_IN')
+  }
+
+  const checkedInAt = new Date().toISOString()
+  checkins.unshift({
+    eventId,
+    registrationId: registration.id,
+    folio: registration.folio,
+    attendeeName: registration.attendeeName,
+    attendeeEmail: registration.attendeeEmail,
+    checkedInAt,
+    checkedInBy: organizer.uid,
+  })
+
+  return {
+    registrationId: registration.id,
+    folio: registration.folio,
+    attendeeName: registration.attendeeName,
+    checkedInAt,
+  }
+}
+
+function listEventCheckins(organizer: UserProfile, eventId: string): CheckinEntry[] {
+  requireOwnEvent(eventId, organizer.uid)
+  return checkins
+    .filter((item) => item.eventId === eventId)
+    .sort((a, b) => b.checkedInAt.localeCompare(a.checkedInAt))
+    .map(({ eventId: _eventId, ...entry }) => entry)
+}
+
 function byDate<T extends { startsAt?: string; createdAt: string }>(a: T, b: T) {
   return (a.startsAt ?? a.createdAt).localeCompare(b.startsAt ?? b.createdAt)
 }
@@ -343,6 +398,10 @@ function resolve(path: string, method: string, options: ApiRequestOptions, token
       requireOwnEvent(id, user.uid)
       return registrations.filter((registration) => registration.eventId === id).sort(byDate)
     }
+    if (method === 'GET' && id && action === 'checkins') {
+      const user = requireUser(token, 'organizer')
+      return listEventCheckins(user, id)
+    }
     if (method === 'PATCH' && id && !action) {
       const user = requireUser(token, 'organizer')
       return updateEvent(requireOwnEvent(id, user.uid), body)
@@ -375,6 +434,13 @@ function resolve(path: string, method: string, options: ApiRequestOptions, token
     if (method === 'GET' && id && !action) {
       const user = requireUser(token, 'attendee')
       return getPass(user, decodeURIComponent(id))
+    }
+  }
+
+  if (resource === 'check-in') {
+    if (method === 'POST' && !id) {
+      const user = requireUser(token, 'organizer')
+      return checkInAttendee(user, String(body.eventId ?? '').trim(), String(body.folio ?? ''))
     }
   }
 

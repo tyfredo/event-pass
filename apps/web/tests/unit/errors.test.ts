@@ -27,6 +27,15 @@ describe('errores de la API', () => {
     expect(translateApiError('NOT_FOUND')).toBe('El recurso solicitado no existe.')
   })
 
+  it('traduce errores de check-in (folio no válido, cancelada y ya ingresó)', () => {
+    expect(translateApiError('FOLIO_NOT_FOUND')).toBe('El folio no es válido para este evento.')
+    expect(translateApiError('REGISTRATION_CANCELLED')).toBe('La inscripción está cancelada.')
+    expect(translateApiError('ALREADY_CHECKED_IN')).toBe('El asistente ya ingresó con este folio.')
+    expect(
+      toApiRequestError({ statusCode: 409, data: { error: { code: 'ALREADY_CHECKED_IN' } } }).message,
+    ).toBe('El asistente ya ingresó con este folio.')
+  })
+
   it('reconoce cuando no hay conexión con el servidor', () => {
     expect(toApiRequestError(new TypeError('fetch failed')).message).toBe('No se pudo conectar con el servidor.')
   })
