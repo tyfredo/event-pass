@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import UiIcon from '~/components/ui/Icon.vue';
 import type { EventItem } from '~/types/events';
+import { isFinished } from '~/utils/eventDates';
 
 const props = defineProps<{
   event: EventItem;
@@ -28,6 +29,7 @@ const monthShort = computed(() =>
 );
 
 const isOpen = computed(() => props.event.status === 'open');
+const finished = computed(() => isFinished(props.event));
 
 const occupancyPercentage = computed(() => {
   if (props.event.capacity <= 0) return 0;
@@ -37,6 +39,7 @@ const occupancyPercentage = computed(() => {
 const isAlmostFull = computed(() => isOpen.value && props.event.availableSeats > 0 && occupancyPercentage.value >= 80);
 
 const seatsLabel = computed(() => {
+  if (finished.value) return 'Evento finalizado';
   if (!isOpen.value) return 'Inscripciones cerradas';
   if (props.event.availableSeats === 0) return 'Sin lugares disponibles';
   if (props.event.availableSeats === 1) return '1 lugar disponible';
@@ -77,7 +80,7 @@ const barClass = computed(() => {
             ]"
           >
             <span class="h-1.5 w-1.5 rounded-full" :class="isOpen ? 'bg-emerald-500' : 'bg-slate-400'" aria-hidden="true" />
-            {{ isOpen ? 'Abierto' : 'Cerrado' }}
+            {{ isOpen ? 'Abierto' : finished ? 'Finalizado' : 'Cerrado' }}
           </span>
         </div>
         <p class="mt-1 line-clamp-2 text-sm text-slate-500">

@@ -15,6 +15,7 @@ const apiErrorMessages: Record<string, string> = {
   Forbidden: 'Tu rol no tiene permiso para esta acción.',
   EVENT_NOT_FOUND: 'El evento no existe.',
   EVENT_CLOSED: 'El evento está cerrado y no acepta inscripciones.',
+  EVENT_ALREADY_STARTED: 'No puedes abrir un evento cuya fecha ya pasó. Cambia la fecha para volver a abrirlo.',
   EVENT_FULL: 'El evento ya no tiene lugares disponibles.',
   ALREADY_REGISTERED: 'Ya estás inscrito en este evento.',
   NOT_EVENT_OWNER: 'Solo el organizador del evento puede hacer esto.',

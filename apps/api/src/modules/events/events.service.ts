@@ -1,5 +1,6 @@
 import { AppError } from '../../shared/errors.js';
 import { eventsRepository, type EventsRepository } from './events.repository.js';
+import { assertCanOpen, shouldAutoClose } from './events.rules.js';
 import type {
   CreateEventInput,
   EventDTO,
@@ -9,7 +10,20 @@ import type {
 } from './events.schema.js';
 
 export class EventsService {
-  constructor(private readonly repository: EventsRepository) {}
+  constructor(
+    private readonly repository: EventsRepository,
+    private readonly now: () => number = () => Date.now()
+  ) {}
+
+  private async closeIfPast(event: EventEntity): Promise<EventEntity> {
+    if (!shouldAutoClose(event, this.now())) return event;
+    const closed = await this.repository.update(event.id, { status: 'closed' });
+    return closed ?? { ...event, status: 'closed' };
+  }
+
+  private closePast(events: EventEntity[]): Promise<EventEntity[]> {
+    return Promise.all(events.map((event) => this.closeIfPast(event)));
+  }
 
   private toDTO(entity: EventEntity): EventDTO {
     return {
@@ -35,7 +49,7 @@ export class EventsService {
     if (event.organizerId !== organizerId) {
       throw AppError.forbidden(forbiddenMessage, 'NOT_EVENT_OWNER');
     }
-    return event;
+    return this.closeIfPast(event);
   }
 
   public async createEvent(organizerId: string, input: CreateEventInput): Promise<EventDTO> {
@@ -54,18 +68,18 @@ export class EventsService {
   }
 
   public async listEvents(status?: EventStatus): Promise<EventDTO[]> {
-    const events = await this.repository.findAll(status ? { status } : undefined);
-    return events.map((evt) => this.toDTO(evt));
+    const events = await this.closePast(await this.repository.findAll());
+    return events.filter((evt) => !status || evt.status === status).map((evt) => this.toDTO(evt));
   }
 
   public async getEventById(id: string): Promise<EventDTO> {
     const event = await this.repository.findById(id);
     if (!event) throw this.notFound(id);
-    return this.toDTO(event);
+    return this.toDTO(await this.closeIfPast(event));
   }
 
   public async listOrganizerEvents(organizerId: string): Promise<EventDTO[]> {
-    const events = await this.repository.findByOrganizerId(organizerId);
+    const events = await this.closePast(await this.repository.findByOrganizerId(organizerId));
     return events.map((evt) => this.toDTO(evt));
   }
 
@@ -87,6 +101,11 @@ export class EventsService {
       );
     }
 
+    const nextStatus = input.status ?? existing.status;
+    if (nextStatus === 'open') {
+      assertCanOpen({ startsAt: input.startsAt ?? existing.startsAt }, this.now());
+    }
+
     const updated = await this.repository.update(id, input);
     if (!updated) throw this.notFound(id);
     return this.toDTO(updated);
@@ -97,11 +116,15 @@ export class EventsService {
     organizerId: string,
     status: EventStatus
   ): Promise<EventDTO> {
-    await this.getOwnedEvent(
+    const existing = await this.getOwnedEvent(
       id,
       organizerId,
       'No puedes cambiar el estado de un evento que pertenece a otro organizador.'
     );
+
+    if (status === 'open') {
+      assertCanOpen(existing, this.now());
+    }
 
     const updated = await this.repository.update(id, { status });
     if (!updated) throw this.notFound(id);

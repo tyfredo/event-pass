@@ -16,6 +16,7 @@ export interface EventForRegistration {
   status: 'open' | 'closed'
   capacity: number
   registeredCount: number
+  startsAt?: string
 }
 
 export interface Pass {

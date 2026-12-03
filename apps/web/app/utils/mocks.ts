@@ -9,6 +9,7 @@ import type { EventItem, EventStatus } from '~/types/events'
 import type { Pass } from '~/types/pass'
 import type { Registration } from '~/types/registration'
 import { ApiRequestError } from '~/utils/apiErrors'
+import { hasStarted } from '~/utils/eventDates'
 
 const MOCK_TOKEN_PREFIX = 'mock-token-'
 const MOCK_ORGANIZER_CODE = 'ORG-2026'
@@ -130,6 +131,15 @@ function requireUser(token: string | null, ...roles: Role[]) {
     throw new ApiRequestError(403, 'Forbidden')
   }
   return user
+}
+
+function closePastEvents() {
+  for (const event of events) {
+    if (event.status === 'open' && hasStarted(event.startsAt)) {
+      event.status = 'closed'
+      refreshSeats(event)
+    }
+  }
 }
 
 function findEvent(id: string) {
@@ -379,6 +389,10 @@ function resolve(path: string, method: string, options: ApiRequestOptions, token
     if (method === 'GET' && id === 'me') return requireUser(token)
   }
 
+  if (resource === 'events' || resource === 'registrations') {
+    closePastEvents()
+  }
+
   if (resource === 'events') {
     if (method === 'GET' && !id) {
       const status = options.query?.status as EventStatus | undefined
@@ -411,6 +425,9 @@ function resolve(path: string, method: string, options: ApiRequestOptions, token
       const event = requireOwnEvent(id, user.uid)
       if (body.status !== 'open' && body.status !== 'closed') {
         throw new ApiRequestError(400, 'VALIDATION_ERROR')
+      }
+      if (body.status === 'open' && hasStarted(event.startsAt)) {
+        throw new ApiRequestError(409, 'EVENT_ALREADY_STARTED')
       }
       event.status = body.status
       refreshSeats(event)

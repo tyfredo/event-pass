@@ -367,6 +367,14 @@ const rootRef = useTemplateRef<HTMLDivElement>('rootRef');
 const rotorRef = useTemplateRef<HTMLDivElement>('rotorRef');
 const shadowRef = useTemplateRef<HTMLSpanElement>('shadowRef');
 const canvasRef = useTemplateRef<HTMLCanvasElement>('canvasRef');
+const frontFaceRef = useTemplateRef<HTMLDivElement>('frontFaceRef');
+const backFaceRef = useTemplateRef<HTMLDivElement>('backFaceRef');
+
+const syncFaces = (angle: number) => {
+  const showingFront = Math.cos((angle * Math.PI) / 180) >= 0;
+  if (frontFaceRef.value) frontFaceRef.value.style.visibility = showingFront ? 'visible' : 'hidden';
+  if (backFaceRef.value) backFaceRef.value.style.visibility = showingFront ? 'hidden' : 'visible';
+};
 const ratio = ref(CARD_RATIO);
 const ready = ref(false);
 const flipped = ref(false);
@@ -568,6 +576,7 @@ onMounted(() => {
         : spring(state.turn, state.turnV, flip ? 180 : 0, 170, 20, h);
     }
     rotor.style.transform = `perspective(${PERSPECTIVE}px) scale(${state.lift}) rotateX(${state.tiltX}deg) rotateY(${state.tiltY + state.turn}deg)`;
+    syncFaces(state.tiltY + state.turn);
     if (shadowRef.value) {
       shadowRef.value.style.transform = `translate(${-state.tiltY * 0.7}px, ${state.tiltX * 0.7}px) scale(${0.9 + (state.lift - 1) * 1.5})`;
     }
@@ -710,11 +719,11 @@ const onKeyDown = (e: KeyboardEvent) => {
   >
     <span v-if="shadow" ref="shadowRef" class="holo-card__shadow" aria-hidden="true" />
     <div ref="rotorRef" class="holo-card__rotor">
-      <div class="holo-card__face holo-card__face--front">
+      <div ref="frontFaceRef" class="holo-card__face holo-card__face--front">
         <img v-if="image" :src="image" alt="" :draggable="false" />
         <canvas ref="canvasRef" />
       </div>
-      <div v-if="flippable" class="holo-card__face holo-card__face--back">
+      <div v-if="flippable" ref="backFaceRef" class="holo-card__face holo-card__face--back">
         <img :src="backImage" alt="" :draggable="false" />
       </div>
     </div>
@@ -776,8 +785,13 @@ const onKeyDown = (e: KeyboardEvent) => {
   -webkit-backface-visibility: hidden;
 }
 
+.holo-card__face--front {
+  transform: translateZ(1px);
+}
+
 .holo-card__face--back {
-  transform: rotateY(180deg);
+  visibility: hidden;
+  transform: rotateY(180deg) translateZ(1px);
 }
 
 .holo-card__face img,

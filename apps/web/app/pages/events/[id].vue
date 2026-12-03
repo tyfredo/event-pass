@@ -7,6 +7,7 @@ import { useAuthStore } from '~/stores/auth'
 import { useEventsStore } from '~/stores/events'
 import type { Registration } from '~/types/registration'
 import { toPass } from '~/utils/pass'
+import { isFinished } from '~/utils/eventDates'
 
 definePageMeta({ middleware: 'attendee' })
 
@@ -113,7 +114,7 @@ const handleRegister = async () => {
             :class="event.status === 'open' ? 'bg-emerald-400/20 text-emerald-100 ring-emerald-300/40' : 'bg-white/10 text-indigo-100 ring-white/20'"
           >
             <span class="h-1.5 w-1.5 rounded-full" :class="event.status === 'open' ? 'bg-emerald-300' : 'bg-indigo-200'" />
-            {{ event.status === 'open' ? 'Inscripciones abiertas' : 'Inscripciones cerradas' }}
+            {{ event.status === 'open' ? 'Inscripciones abiertas' : isFinished(event) ? 'Evento finalizado' : 'Inscripciones cerradas' }}
           </span>
         </div>
         <h1 class="mt-4 max-w-3xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">{{ event.title }}</h1>
@@ -250,7 +251,9 @@ const handleRegister = async () => {
             </p>
           </div>
 
-          <UiAlert v-else variant="warning" class="mt-5">Este evento ya no acepta inscripciones.</UiAlert>
+          <UiAlert v-else variant="warning" class="mt-5">
+            {{ isFinished(event) ? 'Este evento ya terminó.' : 'Este evento ya no acepta inscripciones.' }}
+          </UiAlert>
         </aside>
       </div>
     </template>

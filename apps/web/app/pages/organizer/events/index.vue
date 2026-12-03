@@ -5,6 +5,7 @@ import UiIcon from '~/components/ui/Icon.vue';
 import { useAuthStore } from '~/stores/auth';
 import { useEventsStore } from '~/stores/events';
 import type { EventItem } from '~/types/events';
+import { isFinished } from '~/utils/eventDates';
 
 definePageMeta({ middleware: 'organizer' });
 useHead({ title: 'Mis eventos · EventPass' });
@@ -94,6 +95,17 @@ watch(() => auth.user?.uid, loadMyEvents);
             </UiButton>
           </div>
           <UiButton
+            v-if="isFinished(evt)"
+            variant="secondary"
+            size="sm"
+            class="flex-1"
+            disabled
+            title="La fecha del evento ya pasó"
+          >
+            Finalizado
+          </UiButton>
+          <UiButton
+            v-else
             :variant="evt.status === 'open' ? 'danger' : 'primary'"
             size="sm"
             class="flex-1"

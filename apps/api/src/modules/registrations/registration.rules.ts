@@ -5,9 +5,11 @@ import { AppError } from '../../shared/errors.js'
 export const checkCanRegister = (
   event: EventForRegistration | null,
   alreadyRegistered: boolean,
+  now: number = Date.now(),
 ) => {
   if (!event) throw new Error('EVENT_NOT_FOUND')
   if (event.status === 'closed') throw new Error('EVENT_CLOSED')
+  if (event.startsAt && Date.parse(event.startsAt) <= now) throw new Error('EVENT_CLOSED')
   if (alreadyRegistered) throw new Error('ALREADY_REGISTERED')
   if (event.registeredCount >= event.capacity) throw new Error('EVENT_FULL')
 }
